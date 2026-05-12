@@ -1,0 +1,441 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+            <p class="text-secondary mb-0">Manage all your platform content</p>
+        </div>
+    </div>
+
+    <!-- Nav tabs -->
+    <ul class="nav nav-tabs mb-4 border-secondary border-opacity-25" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold bg-transparent border-0" id="concerts-tab" data-bs-toggle="tab" data-bs-target="#concerts" type="button" role="tab" style="color: var(--text-primary); border-bottom: 2px solid var(--accent) !important;">Manajemen Konser</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold bg-transparent border-0" id="promos-tab" data-bs-toggle="tab" data-bs-target="#promos" type="button" role="tab" style="color: var(--text-secondary);">Banner Promosi</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold bg-transparent border-0" id="validation-tab" data-bs-toggle="tab" data-bs-target="#validation" type="button" role="tab" style="color: var(--text-secondary);">Validasi Tiket</button>
+        </li>
+    </ul>
+
+    <!-- Tab panes -->
+    <div class="tab-content" id="adminTabsContent">
+        
+        <!-- Concerts Tab -->
+        <div class="tab-pane fade show active" id="concerts" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold m-0">Daftar Konser</h4>
+                <a href="/admin/add" class="btn btn-primary-custom" style="width: auto; padding: 8px 20px;"><i class="bi bi-plus-lg me-2"></i>Tambah Konser</a>
+            </div>
+            
+            <div class="card bg-card border-0 shadow-lg rounded-4 overflow-hidden p-0 border border-secondary border-opacity-25">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead class="bg-main text-secondary">
+                            <tr>
+                                <th scope="col" class="py-3 px-4 border-0">Event Info</th>
+                                <th scope="col" class="py-3 px-4 border-0">Venue & Time</th>
+                                <th scope="col" class="py-3 px-4 border-0">Pricing</th>
+                                <th scope="col" class="py-3 px-4 border-0 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for concert in concerts %}
+                            <tr style="border-color: rgba(255,255,255,0.05);">
+                                <td class="p-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if concert.photo_url %}
+                                        <img src="{{ concert.photo_url }}" width="80" height="80" class="rounded object-fit-cover shadow-sm" alt="photo">
+                                        {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="width:80px; height:80px;">
+                                            <i class="bi bi-image text-dark"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="fw-bold mb-1">{{ concert.title }}</h6>
+                                            <small class="text-secondary text-truncate d-inline-block" style="max-width: 200px;">{{ concert.description or 'No description' }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <div class="fw-semibold mb-1">
+                                        <i class="bi bi-calendar3 me-1 text-secondary"></i> 
+                                        {% if concert.is_multi_day %}
+                                            {{ concert.date_start }} - {{ concert.date_end }}
+                                        {% else %}
+                                            {{ concert.date_start or concert.date }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-secondary small">
+                                        <i class="bi bi-clock me-1"></i> 
+                                        {% if concert.time_start %}
+                                            {{ concert.time_start }} - {{ concert.time_end }}
+                                        {% else %}
+                                            {{ concert.time }}
+                                        {% endif %}
+                                        <br>
+                                        <i class="bi bi-geo-alt me-1"></i> {{ concert.location }}
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <div class="small"><span class="text-secondary">Reg:</span> <span class="fw-bold text-success">{{ concert.price_regular | currency }}</span></div>
+                                    <div class="small"><span class="text-secondary">VIP:</span> <span class="fw-bold" style="color: var(--accent);">{{ concert.price_vip | currency }}</span></div>
+                                </td>
+                                <td class="p-4 text-end">
+                                    <a href="/admin/edit/{{ concert.concert_id }}" class="btn btn-outline-warning btn-sm rounded-pill px-3 me-2" style="color: var(--accent); border-color: var(--accent);"><i class="bi bi-pencil-square me-1"></i> Edit</a>
+                                    <a href="/admin/delete/{{ concert.concert_id }}" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="return confirm('Are you sure you want to delete this event?');"><i class="bi bi-trash3-fill me-1"></i> Delete</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-5">
+                                    <i class="bi bi-inbox fs-1 mb-3 d-block"></i>
+                                    <h5>No events created yet.</h5>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promos Tab -->
+        <div class="tab-pane fade" id="promos" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="card bg-card border border-secondary border-opacity-25 rounded-4">
+                        <div class="card-header border-bottom border-secondary border-opacity-25 bg-transparent p-4">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-image-fill me-2" style="color:var(--accent);"></i>Upload & Edit Banner</h5>
+                            <small class="text-secondary">Crop, zoom, dan atur posisi gambar sebelum upload</small>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="bannerUploadForm" action="/admin/promotions/add" method="POST" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label class="form-label text-secondary">Judul Banner</label>
+                                    <input type="text" class="form-control bg-dark text-white border-secondary border-opacity-25" name="title" placeholder="Cth: Promo Payday" required>
+                                </div>
+
+                                <!-- File input -->
+                                <div class="mb-3">
+                                    <label class="form-label text-secondary">Pilih Gambar</label>
+                                    <div class="d-flex gap-2">
+                                        <input type="file" id="bannerFileInput" class="form-control bg-dark text-white border-secondary border-opacity-25" accept="image/*">
+                                    </div>
+                                </div>
+
+                                <!-- Cropper area (hidden until file selected) -->
+                                <div id="cropperArea" style="display:none;">
+                                    <div style="background:#0a0a0a; border-radius:10px; overflow:hidden; border:1px solid rgba(255,255,255,0.1); position:relative; height:280px;">
+                                        <img id="cropperImage" style="max-width:100%; display:block;">
+                                    </div>
+
+                                    <!-- Controls -->
+                                    <div class="mt-3 p-3 rounded-3" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+                                        <div class="mb-3">
+                                            <label class="text-secondary small mb-1 d-block"><i class="bi bi-zoom-in me-1"></i>Zoom</label>
+                                            <input type="range" id="zoomSlider" class="form-range" min="0.1" max="3" step="0.05" value="1">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="text-secondary small mb-1 d-block"><i class="bi bi-arrow-clockwise me-1"></i>Rotasi</label>
+                                            <input type="range" id="rotateSlider" class="form-range" min="-180" max="180" step="1" value="0">
+                                        </div>
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cropperInst.reset()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cropperInst.rotate(-90)"><i class="bi bi-arrow-counterclockwise"></i> -90°</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cropperInst.rotate(90)"><i class="bi bi-arrow-clockwise"></i> +90°</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cropperInst.scaleX(-cropperInst.getData().scaleX || -1)"><i class="bi bi-symmetry-vertical"></i> Flip H</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Aspect Ratio Presets -->
+                                    <div class="mt-3">
+                                        <label class="text-secondary small mb-2 d-block">Aspect Ratio</label>
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary active" id="ratio-3-1" onclick="setRatio(3/1, this)">3:1 (Banner)</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="ratio-16-9" onclick="setRatio(16/9, this)">16:9</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="ratio-4-3" onclick="setRatio(4/3, this)">4:3</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" id="ratio-free" onclick="setRatio(NaN, this)">Bebas</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Preview strip -->
+                                    <div class="mt-3">
+                                        <label class="text-secondary small mb-2 d-block">Preview Banner</label>
+                                        <div id="cropperPreview" style="width:100%; height:100px; overflow:hidden; border-radius:8px; border:1px solid rgba(255,255,255,0.1);"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Hidden input for cropped image data -->
+                                <input type="hidden" name="cropped_data" id="croppedDataInput">
+                                <!-- The hidden file field we send the blob through -->
+                                <input type="file" name="photo" id="croppedFileProxy" style="display:none;" accept="image/*">
+
+                                <button type="submit" id="bannerSubmitBtn" class="btn btn-primary-custom mt-4 w-100" style="padding:12px;" disabled>
+                                    <i class="bi bi-cloud-upload-fill me-2"></i>Upload Banner
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        {% for p in promotions %}
+                        <div class="col">
+                            <div class="card bg-card border border-secondary border-opacity-25 rounded-4 overflow-hidden position-relative h-100">
+                                <img src="{{ p.image_url }}" class="w-100 object-fit-cover" style="height: 160px;" alt="{{ p.title }}">
+                                <div class="position-absolute top-0 end-0 p-2">
+                                    <a href="/admin/promotions/delete/{{ p.promo_id }}" class="btn btn-sm btn-danger rounded-circle shadow" onclick="return confirm('Hapus banner ini?')"><i class="bi bi-trash"></i></a>
+                                </div>
+                                <div class="bg-black bg-opacity-75 position-absolute bottom-0 w-100 p-2">
+                                    <p class="text-white mb-0 small text-truncate fw-semibold">{{ p.title }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="col-12 text-center py-5 text-secondary">
+                            <i class="bi bi-image fs-1 d-block mb-3"></i>
+                            <p>Belum ada banner promosi yang diunggah.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Tab -->
+        <div class="tab-pane fade" id="validation" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0">Validasi Tiket Masuk</h4>
+                <div class="d-flex gap-2">
+                    <div class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                        <i class="bi bi-check-circle me-1"></i> Aktif: {{ total_active }}
+                    </div>
+                    <div class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2 rounded-pill">
+                        <i class="bi bi-door-open me-1"></i> Masuk: {{ total_used }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bg-card border-0 shadow-lg rounded-4 overflow-hidden p-0 border border-secondary border-opacity-25">
+                <div class="p-3 border-bottom border-secondary border-opacity-25">
+                    <input type="text" id="ticketSearch" class="form-control bg-dark border-secondary border-opacity-25 text-white" placeholder="Cari Ticket ID atau Nama Pengunjung...">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" id="ticketTable">
+                        <thead class="bg-main text-secondary">
+                            <tr>
+                                <th scope="col" class="py-3 px-4 border-0">Ticket ID</th>
+                                <th scope="col" class="py-3 px-4 border-0">Pengunjung</th>
+                                <th scope="col" class="py-3 px-4 border-0">Event</th>
+                                <th scope="col" class="py-3 px-4 border-0">Status</th>
+                                <th scope="col" class="py-3 px-4 border-0 text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                            <tr class="ticket-row" data-search="{{ ticket.ticket_id.lower() }} {{ ticket.name.lower() }}">
+                                <td class="p-4"><code class="text-accent">{{ ticket.ticket_id }}</code></td>
+                                <td class="p-4">
+                                    <div class="fw-bold">{{ ticket.name }}</div>
+                                    <small class="text-secondary">{{ ticket.email }}</small>
+                                </td>
+                                <td class="p-4 small">{{ ticket.concert_title }}</td>
+                                <td class="p-4">
+                                    {% if ticket.status == 'active' %}
+                                        <span class="badge bg-success">Aktif</span>
+                                    {% elif ticket.status == 'used' %}
+                                        <span class="badge bg-secondary">Used</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-end">
+                                    {% if ticket.status == 'active' %}
+                                        <button class="btn btn-gold btn-sm px-3 rounded-pill" onclick="validateTicket('{{ ticket.ticket_id }}', this)">Validasi</button>
+                                    {% elif ticket.status == 'used' %}
+                                        <small class="text-secondary">{{ ticket.validated_at[:16].replace('T', ' ') }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+    const tabs = document.querySelectorAll('#adminTabs .nav-link');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            tabs.forEach(t => {
+                t.style.color = 'var(--text-secondary)';
+                t.style.borderBottom = 'none';
+            });
+            this.style.color = 'var(--text-primary)';
+            this.style.borderBottom = '2px solid var(--accent)';
+        });
+    });
+
+    // Ticket Validation Logic
+    function validateTicket(ticketId, btn) {
+        if (!confirm('Validasi tiket ' + ticketId + '?')) return;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+        fetch('/api/admin/validate-ticket', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ticket_id: ticketId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('Berhasil: ' + data.message);
+                location.reload();
+            } else {
+                alert('Gagal: ' + data.message);
+                btn.disabled = false;
+                btn.innerHTML = 'Validasi';
+            }
+        });
+    }
+
+    // Ticket Search Logic
+    document.getElementById('ticketSearch')?.addEventListener('input', function() {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('.ticket-row').forEach(row => {
+            row.style.display = row.dataset.search.includes(q) ? 'table-row' : 'none';
+        });
+    });
+</script>
+
+<!-- Cropper.js CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js"></script>
+
+<script>
+let cropperInst = null;
+
+const bannerFileInput = document.getElementById('bannerFileInput');
+const cropperImageEl = document.getElementById('cropperImage');
+const cropperArea = document.getElementById('cropperArea');
+const bannerSubmitBtn = document.getElementById('bannerSubmitBtn');
+const zoomSlider = document.getElementById('zoomSlider');
+const rotateSlider = document.getElementById('rotateSlider');
+const bannerForm = document.getElementById('bannerUploadForm');
+
+// When user picks a file, show the cropper
+bannerFileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        cropperImageEl.src = ev.target.result;
+        cropperArea.style.display = 'block';
+        bannerSubmitBtn.disabled = false;
+
+        // Destroy previous instance if exists
+        if (cropperInst) { cropperInst.destroy(); }
+
+        cropperInst = new Cropper(cropperImageEl, {
+            aspectRatio: 3 / 1,
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: 1,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: false,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: true,
+            preview: '#cropperPreview',
+            ready() {
+                zoomSlider.value = 1;
+                rotateSlider.value = 0;
+            },
+            zoom(event) {
+                zoomSlider.value = event.detail.ratio;
+            }
+        });
+    };
+    reader.readAsDataURL(file);
+});
+
+// Zoom slider
+if (zoomSlider) {
+    zoomSlider.addEventListener('input', function() {
+        if (cropperInst) cropperInst.zoomTo(parseFloat(this.value));
+    });
+}
+
+// Rotate slider
+if (rotateSlider) {
+    rotateSlider.addEventListener('input', function() {
+        if (cropperInst) cropperInst.rotateTo(parseInt(this.value));
+    });
+}
+
+// Aspect ratio setter
+function setRatio(ratio, btn) {
+    document.querySelectorAll('[id^="ratio-"]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (cropperInst) cropperInst.setAspectRatio(ratio);
+}
+
+// Form submit: get cropped canvas → convert to blob → create a real File → submit
+bannerForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (!cropperInst) {
+        alert('Pilih gambar terlebih dahulu dan tunggu cropper siap.');
+        return;
+    }
+
+    bannerSubmitBtn.disabled = true;
+    bannerSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+
+    // Get cropped canvas at high resolution
+    const canvas = cropperInst.getCroppedCanvas({
+        width: 1200,
+        height: 400,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+    });
+
+    canvas.toBlob(function(blob) {
+        // Build a FormData and include the title, plus the cropped image as "photo"
+        const fd = new FormData(bannerForm);
+        // Replace the "photo" field from the proxy with the blob
+        fd.delete('photo');
+        fd.delete('cropped_data');
+        fd.append('photo', blob, 'banner.jpg');
+
+        fetch(bannerForm.action, {
+            method: 'POST',
+            body: fd,
+        }).then(resp => {
+            // Flask redirects are followed automatically by fetch, navigate to admin
+            window.location.href = '/admin';
+        }).catch(() => {
+            bannerSubmitBtn.disabled = false;
+            bannerSubmitBtn.innerHTML = '<i class="bi bi-cloud-upload-fill me-2"></i>Upload Banner';
+            alert('Gagal upload. Coba lagi.');
+        });
+    }, 'image/jpeg', 0.92);
+});
+</script>
+{% endblock %}
+

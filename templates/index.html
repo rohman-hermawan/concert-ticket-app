@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Promos Carousel — Artatix Style -->
+<div class="promo-banner-section">
+    {% if promotions %}
+    <div class="swiper promoSwiper">
+        <div class="swiper-wrapper">
+            {% for p in promotions %}
+            <div class="swiper-slide promo-slide">
+                <img src="{{ p.image_url }}" class="promo-slide-img" alt="{{ p.title }}">
+            </div>
+            {% endfor %}
+        </div>
+        <div class="swiper-button-prev promo-nav-prev"><i class="bi bi-chevron-left"></i></div>
+        <div class="swiper-button-next promo-nav-next"><i class="bi bi-chevron-right"></i></div>
+    </div>
+    <!-- Pagination dots below -->
+    <div class="swiper-pagination promo-dots"></div>
+
+    <style>
+        .promo-banner-section {
+            position: relative;
+            width: 100%;
+            margin-top: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .promoSwiper {
+            width: 100%;
+            padding: 0 !important;
+            overflow: hidden;
+        }
+        .promo-slide {
+            width: 85%;
+            max-width: 1060px;
+            border-radius: 16px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .promo-slide-img {
+            display: block;
+            width: 100%;
+            height: 390px;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+        /* Nav arrows — white circle, sit on left/right edge of active slide */
+        .promoSwiper .swiper-button-prev,
+        .promoSwiper .swiper-button-next {
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50% !important;
+            background: rgba(255,255,255,0.95) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            color: #1a1a1a !important;
+            z-index: 20;
+            margin-top: 0 !important;
+        }
+        .promoSwiper .swiper-button-prev::after,
+        .promoSwiper .swiper-button-next::after {
+            display: none !important;
+        }
+        .promoSwiper .swiper-button-prev i,
+        .promoSwiper .swiper-button-next i {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        /* Position arrows to sit on the inner edge of the center slide */
+        .promoSwiper .swiper-button-prev {
+            left: 7.5% !important;
+        }
+        .promoSwiper .swiper-button-next {
+            right: 7.5% !important;
+        }
+        @media (max-width: 768px) {
+            .promo-slide { width: 92%; }
+            .promo-slide-img { height: 200px; }
+            .promoSwiper .swiper-button-prev { left: 4% !important; }
+            .promoSwiper .swiper-button-next { right: 4% !important; }
+        }
+        /* Pagination dots */
+        .promo-dots {
+            position: relative !important;
+            margin-top: 14px;
+            text-align: center;
+            bottom: auto !important;
+        }
+        .promo-dots .swiper-pagination-bullet {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.35);
+            opacity: 1;
+            margin: 0 3px !important;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+        }
+        .promo-dots .swiper-pagination-bullet-active {
+            width: 22px;
+            border-radius: 5px;
+            background: #2563EB;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Swiper !== 'undefined') {
+                new Swiper('.promoSwiper', {
+                    slidesPerView: 'auto',
+                    centeredSlides: true,
+                    spaceBetween: 16,
+                    loop: true,
+                    pagination: {
+                        el: '.promo-dots',
+                        clickable: true,
+                    },
+                    navigation: {
+                        nextEl: '.promo-nav-next',
+                        prevEl: '.promo-nav-prev',
+                    },
+                    autoplay: {
+                        delay: 4500,
+                        disableOnInteraction: false,
+                    }
+                });
+            }
+        });
+    </script>
+    {% else %}
+    <!-- Default Hero if no promotions -->
+    <div class="container">
+        <div class="hero-section text-white overflow-hidden rounded-4">
+            <div class="container px-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 position-relative z-index-1">
+                        <h1 class="hero-title">TixKetz Live</h1>
+                        <p class="lead mb-4 text-secondary">#SOLUSITIKETEVENTMU. Fast, secure, and hassle-free.</p>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div style="width: 100%; height: 350px; background: linear-gradient(45deg, #D4AF37, #AA771C); border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; animation: morph 8s ease-in-out infinite; opacity: 0.8; box-shadow: 0 0 50px rgba(212,175,55,0.4);"></div>
+                        <style>
+                            @keyframes morph {
+                                0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+                                50% { border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%; }
+                                100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+                            }
+                        </style>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="container py-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-white mb-0">Rekomendasi Event</h3>
+        <a href="/jelajah" class="btn btn-outline-light rounded-pill px-4">Lihat Semua</a>
+    </div>
+
+    <!-- Horizontal scroll wrapper for events -->
+    <div class="d-flex gap-4 overflow-x-auto pb-4" style="scroll-snap-type: x mandatory;">
+        {% for concert in concerts %}
+        <div class="card bg-card border-0 shadow-sm rounded-4 overflow-hidden flex-shrink-0" style="width: 350px; scroll-snap-align: start;">
+            <div class="position-relative" style="height: 200px;">
+                {% if concert.photo_url %}
+                    <img src="{{ concert.photo_url }}" class="w-100 h-100 object-fit-cover" alt="{{ concert.title }}">
+                {% else %}
+                    <div class="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
+                        <i class="bi bi-music-note-beamed text-dark fs-1"></i>
+                    </div>
+                {% endif %}
+                <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge rounded-pill text-dark" style="background-color: var(--accent);">
+                        <i class="bi bi-star-fill"></i> Trending
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-4 d-flex flex-column text-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-bold mb-0 text-truncate pe-2" title="{{ concert.title }}">{{ concert.title }}</h5>
+                </div>
+                <p class="text-secondary small mb-3"><i class="bi bi-calendar-event me-2"></i>{{ concert.date }}</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center border-top border-secondary pt-3">
+                    <div>
+                        <small class="text-secondary d-block">Mulai dari</small>
+                        <span class="fw-bold fs-5" style="color: var(--accent);">{{ concert.price_regular | currency }}</span>
+                    </div>
+                    <a href="/concert/{{ concert.concert_id }}" class="btn btn-sm btn-light rounded-pill px-3 text-dark">
+                        Detail <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="w-100 text-center py-5">
+            <i class="bi bi-music-note-list text-secondary fs-1 mb-3 d-block"></i>
+            <h4 class="text-white">Belum ada konser.</h4>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

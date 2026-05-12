@@ -1,0 +1,53 @@
+{# Shared sidebar macro for all member pages #}
+{% macro sidebar(user, active) %}
+<div class="member-sidebar">
+    <!-- Avatar + Name + Email -->
+    <div class="member-sidebar-profile">
+        <div class="member-sidebar-avatar">
+            {% if user.avatar_url %}
+                <img src="{{ user.avatar_url }}" alt="avatar" class="member-sidebar-avatar-img">
+            {% else %}
+                <span>{{ (user.name or user.email)[0] | upper }}</span>
+            {% endif %}
+        </div>
+        <div class="member-sidebar-info">
+            <span class="member-sidebar-name">{{ user.name or 'Member' }}</span>
+            <span class="member-sidebar-email">{{ user.email }}</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="member-sidebar-nav">
+        <a href="{{ url_for('member_tiket_transaksi') }}"
+           class="member-nav-item {% if active == 'tiket-transaksi' %}active{% endif %}">
+            <i class="bi bi-ticket-detailed"></i>
+            <span>Tiket Transaksi</span>
+            <i class="bi bi-chevron-right member-nav-arrow"></i>
+        </a>
+        <a href="{{ url_for('member_tiket_personal') }}"
+           class="member-nav-item {% if active == 'tiket-personal' %}active{% endif %}">
+            <i class="bi bi-ticket-perforated"></i>
+            <span>Tiket Personal</span>
+            <i class="bi bi-chevron-right member-nav-arrow"></i>
+        </a>
+        <a href="{{ url_for('member_transaksi') }}"
+           class="member-nav-item {% if active == 'transaksi' %}active{% endif %}">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Transaksi</span>
+            <i class="bi bi-chevron-right member-nav-arrow"></i>
+        </a>
+        <a href="{{ url_for('member_profil') }}"
+           class="member-nav-item {% if active == 'profil' %}active{% endif %}">
+            <i class="bi bi-person"></i>
+            <span>Profil</span>
+            <i class="bi bi-chevron-right member-nav-arrow"></i>
+        </a>
+    </nav>
+
+    <!-- Logout -->
+    <a href="/logout" class="member-sidebar-logout">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Keluar</span>
+    </a>
+</div>
+{% endmacro %}

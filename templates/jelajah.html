@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div id="jelajah" class="py-5" style="min-height: 100vh;">
+    <div class="container">
+        <!-- Filter & Search Bar -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+            <h3 class="fw-bold text-white mb-0">Jelajah Konser</h3>
+            
+            <div class="d-flex gap-2">
+                <form action="/jelajah" method="GET" class="d-flex rounded-3 overflow-hidden border border-secondary bg-dark">
+                    <input type="text" name="q" class="form-control border-0 px-3 bg-dark text-white" placeholder="Cari nama konser..." value="{{ search_query }}" style="outline: none; box-shadow: none;">
+                    <button type="submit" class="btn btn-primary-custom border-0"><i class="bi bi-search"></i></button>
+                </form>
+
+                <button class="btn btn-outline-light px-4 rounded-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#filterModal">
+                    <i class="bi bi-funnel me-2"></i> Filter
+                </button>
+                
+                <div class="dropdown">
+                    <button class="btn btn-outline-light px-4 rounded-3 fw-semibold dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        Urutkan
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-secondary dropdown-menu-dark">
+                        <li><a class="dropdown-item" href="#">Terbaru</a></li>
+                        <li><a class="dropdown-item" href="#">Harga Terendah</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Concerts Grid -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for concert in concerts %}
+            <div class="col concert-item-col" data-lokasi="{{ concert.location }}" data-tanggal="{{ concert.date }}" data-harga="{{ concert.price_regular }}">
+                <a href="/concert/{{ concert.concert_id }}" class="text-decoration-none">
+                    <div class="card bg-card h-100 border-0 shadow-sm rounded-4 overflow-hidden event-card">
+                        <div class="position-relative" style="height: 180px;">
+                            {% if concert.photo_url %}
+                                <img src="{{ concert.photo_url }}" class="w-100 h-100 object-fit-cover" alt="{{ concert.title }}">
+                            {% else %}
+                                <div class="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-music-note-beamed text-dark fs-1"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column text-white">
+                            <h6 class="fw-bold text-white mb-3 text-truncate" title="{{ concert.title }}">{{ concert.title }}</h6>
+                            <div class="text-secondary small mb-3 d-flex align-items-center">
+                                <i class="bi bi-calendar3 me-2 text-accent"></i> {{ concert.date }}
+                            </div>
+                            <div class="mt-auto">
+                                <span class="fw-bold fs-5 text-accent">{{ concert.price_regular | currency }}</span>
+                            </div>
+                            
+                            <hr class="my-3 border-secondary opacity-25" style="border-style: dashed;">
+                            
+                            <div class="d-flex align-items-center text-secondary small">
+                                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center me-2" style="width: 24px; height: 24px;">
+                                    <i class="bi bi-ticket-fill text-white" style="font-size: 0.7rem;"></i>
+                                </div>
+                                <span class="text-truncate fw-medium">TixKetz Organizer</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-search text-secondary fs-1 mb-3 d-block"></i>
+                <h4 class="text-white">Tidak ada konser ditemukan.</h4>
+                <p class="text-secondary">Coba cari dengan kata kunci lain atau ubah filter Anda.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-card border-secondary shadow rounded-4 text-white">
+      <div class="modal-header border-secondary pb-0">
+        <h5 class="modal-title fw-bold text-white">Filter Pencarian</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Lokasi</label>
+            <select id="filterLokasi" class="form-select bg-dark border-secondary text-white rounded-3">
+                <option value="all">Semua Lokasi</option>
+                <!-- Options populated by JS -->
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Waktu</label>
+            <select id="filterWaktu" class="form-select bg-dark border-secondary text-white rounded-3">
+                <option value="all">Semua Waktu</option>
+                <option value="minggu_ini">Minggu Ini</option>
+                <option value="minggu_depan">Minggu Depan</option>
+                <option value="bulan_ini">Bulan Ini</option>
+                <option value="bulan_depan">Bulan Depan</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-secondary">Harga</label>
+            <select id="filterHarga" class="form-select bg-dark border-secondary text-white rounded-3">
+                <option value="all">Semua Harga</option>
+                <option value="gratis">Gratis</option>
+                <option value="berbayar">Berbayar</option>
+            </select>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary pt-0 mt-3">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="resetFilterBtn">Reset</button>
+        <button type="button" class="btn btn-primary-custom rounded-pill px-4" data-bs-dismiss="modal">Terapkan Filter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.concert-item-col');
+    const filterLokasi = document.getElementById('filterLokasi');
+    const filterWaktu = document.getElementById('filterWaktu');
+    const filterHarga = document.getElementById('filterHarga');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+    // Populate unique locations
+    const locations = new Set();
+    cards.forEach(card => {
+        let loc = card.getAttribute('data-lokasi');
+        if(loc && loc !== 'TBA' && loc.trim() !== '') {
+            locations.add(loc);
+        }
+    });
+    
+    locations.forEach(loc => {
+        let opt = document.createElement('option');
+        opt.value = loc;
+        opt.textContent = loc;
+        filterLokasi.appendChild(opt);
+    });
+
+    function applyFilters() {
+        const selectedLokasi = filterLokasi.value;
+        const selectedWaktu = filterWaktu.value;
+        const selectedHarga = filterHarga.value;
+
+        const today = new Date();
+        const currentDay = today.getDay(); 
+        
+        const startThisWeek = new Date(today);
+        startThisWeek.setDate(today.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
+        startThisWeek.setHours(0,0,0,0);
+        
+        const endThisWeek = new Date(startThisWeek);
+        endThisWeek.setDate(startThisWeek.getDate() + 6);
+        endThisWeek.setHours(23,59,59,999);
+
+        const startNextWeek = new Date(endThisWeek);
+        startNextWeek.setDate(endThisWeek.getDate() + 1);
+        startNextWeek.setHours(0,0,0,0);
+        
+        const endNextWeek = new Date(startNextWeek);
+        endNextWeek.setDate(startNextWeek.getDate() + 6);
+        endNextWeek.setHours(23,59,59,999);
+
+        const startThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const endThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+
+        const startNextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        const endNextMonth = new Date(today.getFullYear(), today.getMonth() + 2, 0, 23, 59, 59, 999);
+
+        cards.forEach(card => {
+            const cardLokasi = card.getAttribute('data-lokasi');
+            const cardHarga = parseInt(card.getAttribute('data-harga')) || 0;
+            const dateStr = card.getAttribute('data-tanggal');
+            let cardTanggal = null;
+            if(dateStr) {
+                cardTanggal = new Date(dateStr);
+            }
+            
+            let show = true;
+
+            if (selectedLokasi !== 'all' && cardLokasi !== selectedLokasi) show = false;
+            if (selectedHarga === 'gratis' && cardHarga > 0) show = false;
+            if (selectedHarga === 'berbayar' && cardHarga === 0) show = false;
+
+            if (cardTanggal) {
+                if (selectedWaktu === 'minggu_ini' && (cardTanggal < startThisWeek || cardTanggal > endThisWeek)) show = false;
+                if (selectedWaktu === 'minggu_depan' && (cardTanggal < startNextWeek || cardTanggal > endNextWeek)) show = false;
+                if (selectedWaktu === 'bulan_ini' && (cardTanggal < startThisMonth || cardTanggal > endThisMonth)) show = false;
+                if (selectedWaktu === 'bulan_depan' && (cardTanggal < startNextMonth || cardTanggal > endNextMonth)) show = false;
+            }
+
+            if (show) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    filterLokasi.addEventListener('change', applyFilters);
+    filterWaktu.addEventListener('change', applyFilters);
+    filterHarga.addEventListener('change', applyFilters);
+    
+    resetFilterBtn.addEventListener('click', () => {
+        filterLokasi.value = 'all';
+        filterWaktu.value = 'all';
+        filterHarga.value = 'all';
+        applyFilters();
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% block title %}Edit Konser - TixKetz{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Section -->
+            <div class="d-flex align-items-center justify-content-between mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <a href="/admin" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="bi bi-arrow-left fs-5"></i>
+                    </a>
+                    <div>
+                        <h2 class="fw-bold text-white mb-0">Edit Konser</h2>
+                        <p class="text-secondary mb-0">Perbarui detail acara "{{ concert.title }}"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="card bg-card border-0 shadow-2xl rounded-4 overflow-hidden border border-secondary border-opacity-10">
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" enctype="multipart/form-data" id="concertForm">
+                        
+                        <!-- Section: Informasi Dasar -->
+                        <div class="form-section mb-5">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="section-icon me-3">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                </div>
+                                <h4 class="fw-bold text-white m-0">Informasi Dasar</h4>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <label class="form-label text-white fw-semibold mb-2">Judul Acara</label>
+                                    <input type="text" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" 
+                                           name="title" value="{{ concert.title }}" placeholder="Cth: Coldplay Music of The Spheres - Jakarta" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-white fw-semibold mb-2">Deskripsi Acara</label>
+                                    <textarea class="form-control bg-dark border-secondary border-opacity-25 text-white" 
+                                              name="description" rows="5" placeholder="Berikan penjelasan menarik tentang acara Anda...">{{ concert.description }}</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-white fw-semibold mb-2">Poster / Gambar Cover (Biarkan kosong jika tidak ingin mengubah)</label>
+                                    <div class="upload-zone p-4 rounded-4 text-center border-dashed">
+                                        {% if concert.photo_url %}
+                                            <img src="{{ concert.photo_url }}" class="rounded mb-3" style="max-height: 150px;">
+                                        {% else %}
+                                            <i class="bi bi-cloud-arrow-up fs-1 text-accent mb-3 d-block"></i>
+                                        {% endif %}
+                                        <input type="file" class="form-control bg-transparent border-0 text-white mx-auto" name="photo" style="max-width: 300px;">
+                                        <p class="text-secondary small mt-2">Format: JPG, PNG. Rekomendasi: 1200x800px</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary border-opacity-10 my-5">
+
+                        <!-- Section: Jadwal & Lokasi -->
+                        <div class="form-section mb-5">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="section-icon me-3">
+                                    <i class="bi bi-calendar-event-fill"></i>
+                                </div>
+                                <h4 class="fw-bold text-white m-0">Jadwal & Lokasi</h4>
+                            </div>
+
+                            <div class="row g-4">
+                                <!-- Day Selection -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-white fw-semibold mb-2">Durasi Acara</label>
+                                    <div class="d-flex gap-3">
+                                        <div class="flex-fill">
+                                            <input type="radio" class="btn-check" name="is_multi_day" id="singleDay" value="false" {% if not concert.is_multi_day %}checked{% endif %} onclick="toggleDateFields(false)">
+                                            <label class="btn btn-outline-secondary w-100 py-3 rounded-4 fw-bold" for="singleDay">Sehari Saja</label>
+                                        </div>
+                                        <div class="flex-fill">
+                                            <input type="radio" class="btn-check" name="is_multi_day" id="multiDay" value="true" {% if concert.is_multi_day %}checked{% endif %} onclick="toggleDateFields(true)">
+                                            <label class="btn btn-outline-secondary w-100 py-3 rounded-4 fw-bold" for="multiDay">Lebih dari Sehari</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6" id="singleDateField" style="{% if concert.is_multi_day %}display:none;{% endif %}">
+                                    <label class="form-label text-white fw-semibold mb-2">Tanggal Acara</label>
+                                    <input type="date" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" name="date_start" value="{{ concert.date_start }}">
+                                </div>
+
+                                <div class="col-12" id="multiDateFields" style="{% if not concert.is_multi_day %}display:none;{% endif %}">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label text-white fw-semibold mb-2">Mulai Tanggal</label>
+                                            <input type="date" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" name="date_start_multi" value="{{ concert.date_start }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label text-white fw-semibold mb-2">Sampai Tanggal</label>
+                                            <input type="date" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" name="date_end" value="{{ concert.date_end }}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Time Selection -->
+                                <div class="col-md-3">
+                                    <label class="form-label text-white fw-semibold mb-2">Jam Mulai</label>
+                                    <input type="time" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" name="time_start" value="{{ concert.time_start }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-white fw-semibold mb-2">Jam Selesai</label>
+                                    <input type="time" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" name="time_end" value="{{ concert.time_end }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-white fw-semibold mb-2">Lokasi / Venue</label>
+                                    <input type="text" class="form-control form-control-lg bg-dark border-secondary border-opacity-25 text-white" 
+                                           name="location" value="{{ concert.location }}" placeholder="Cth: Stadion Utama Gelora Bung Karno" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary border-opacity-10 my-5">
+
+                        <!-- Section: Tiket & Harga -->
+                        <div class="form-section mb-5">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="section-icon me-3">
+                                    <i class="bi bi-tags-fill"></i>
+                                </div>
+                                <h4 class="fw-bold text-white m-0">Ticketing & Pricing</h4>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <label class="form-label text-white fw-semibold mb-2">Tipe Tiket yang Tersedia</label>
+                                    <div class="d-flex gap-3">
+                                        <div class="flex-fill">
+                                            <input type="radio" class="btn-check" name="price_type" id="typeBoth" value="both" {% if concert.price_type == 'both' or not concert.price_type %}checked{% endif %} onclick="togglePriceFields('both')">
+                                            <label class="btn btn-outline-secondary w-100 py-3 rounded-4 fw-bold" for="typeBoth">Reguler + VIP</label>
+                                        </div>
+                                        <div class="flex-fill">
+                                            <input type="radio" class="btn-check" name="price_type" id="typeRegOnly" value="regular" {% if concert.price_type == 'regular' %}checked{% endif %} onclick="togglePriceFields('regular')">
+                                            <label class="btn btn-outline-secondary w-100 py-3 rounded-4 fw-bold" for="typeRegOnly">Hanya Reguler</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label text-white fw-semibold mb-2">Harga Reguler (Rp)</label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary">Rp</span>
+                                        <input type="text" class="form-control bg-dark border-secondary border-opacity-25 text-white price-display" data-target="price_regular_raw" value="{{ concert.price_regular }}" placeholder="500.000" required>
+                                        <input type="hidden" name="price_regular" id="price_regular_raw" value="{{ concert.price_regular }}">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6" id="vipPriceField" style="{% if concert.price_type == 'regular' %}opacity:0.3;{% endif %}">
+                                    <label class="form-label text-white fw-semibold mb-2">Harga VIP (Rp)</label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text bg-dark border-secondary border-opacity-25 text-secondary">Rp</span>
+                                        <input type="text" class="form-control bg-dark border-secondary border-opacity-25 text-white price-display" data-target="price_vip_raw" value="{{ concert.price_vip }}" placeholder="1.500.000" {% if concert.price_type == 'regular' %}disabled{% endif %}>
+                                        <input type="hidden" name="price_vip" id="price_vip_raw" value="{{ concert.price_vip }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top border-secondary border-opacity-10">
+                            <a href="/admin" class="btn btn-outline-secondary px-5 py-3 rounded-pill fw-bold">Batal</a>
+                            <button type="submit" class="btn btn-save-changes px-5 py-3 rounded-pill fw-bold shadow-lg text-black">
+                                <i class="bi bi-check-circle-fill me-2"></i>Simpan Perubahan
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-save-changes {
+    background: linear-gradient(135deg, #D4AF37 0%, #F1D27B 100%);
+    border: none;
+    transition: all 0.3s;
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+}
+.btn-save-changes:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(212, 175, 55, 0.4);
+    background: linear-gradient(135deg, #F1D27B 0%, #D4AF37 100%);
+}
+/* Same styles as form... better put in style.css later if needed */
+.section-icon {
+    width: 45px;
+    height: 45px;
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+
+.upload-zone {
+    background: rgba(255, 255, 255, 0.02);
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    transition: all 0.3s;
+}
+.upload-zone:hover {
+    background: rgba(212, 175, 55, 0.05);
+    border-color: var(--accent);
+}
+
+.form-control:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.1);
+}
+
+.btn-check:checked + .btn-outline-secondary {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #000 !important;
+}
+
+.btn-outline-secondary {
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+}
+.btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+</style>
+
+<script>
+function toggleDateFields(isMulti) {
+    const singleField = document.getElementById('singleDateField');
+    const multiFields = document.getElementById('multiDateFields');
+    const singleInput = singleField.querySelector('input');
+    const multiInputStart = multiFields.querySelector('input[name="date_start_multi"]');
+    const multiInputEnd = multiFields.querySelector('input[name="date_end"]');
+
+    if (isMulti) {
+        singleField.style.display = 'none';
+        multiFields.style.display = 'block';
+        singleInput.required = false;
+        multiInputStart.required = true;
+        multiInputEnd.required = true;
+    } else {
+        singleField.style.display = 'block';
+        multiFields.style.display = 'none';
+        singleInput.required = true;
+        multiInputStart.required = false;
+        multiInputEnd.required = false;
+    }
+}
+
+function togglePriceFields(type) {
+    const vipField = document.getElementById('vipPriceField');
+    const vipInput = vipField.querySelector('.price-display');
+    
+    if (type === 'regular') {
+        vipField.style.opacity = '0.3';
+        vipInput.required = false;
+        vipInput.disabled = true;
+        vipInput.value = '';
+        document.getElementById('price_vip_raw').value = '0';
+    } else {
+        vipField.style.opacity = '1';
+        vipInput.disabled = false;
+        vipInput.required = true;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const priceDisplays = document.querySelectorAll('.price-display');
+    
+    priceDisplays.forEach(display => {
+        // Initial format
+        if (display.value) {
+            let val = display.value.replace(/\D/g, '');
+            display.value = new Intl.NumberFormat('id-ID').format(val);
+        }
+
+        display.addEventListener('input', function() {
+            let rawValue = this.value.replace(/\D/g, '');
+            const targetId = this.getAttribute('data-target');
+            document.getElementById(targetId).value = rawValue;
+            
+            if (rawValue !== '') {
+                this.value = new Intl.NumberFormat('id-ID').format(rawValue);
+            } else {
+                this.value = '';
+            }
+        });
+    });
+
+    document.getElementById('concertForm').addEventListener('submit', function(e) {
+        const isMulti = document.getElementById('multiDay').checked;
+        if (isMulti) {
+            const multiStart = this.querySelector('input[name="date_start_multi"]').value;
+            this.querySelector('input[name="date_start"]').value = multiStart;
+        }
+    });
+});
+</script>
+{% endblock %}

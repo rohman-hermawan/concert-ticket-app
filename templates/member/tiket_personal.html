@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from 'member/_sidebar.html' import sidebar %}
+{% block title %}Tiket Personal - TixKetz{% endblock %}
+
+{% block content %}
+<div class="member-layout">
+    {{ sidebar(current_user, active) }}
+
+    <div class="member-content">
+        <h4 class="member-page-title">Tiket Personal</h4>
+        <p class="member-page-subtitle">Daftar tiket yang terdaftar sesuai dengan email akun</p>
+
+        <!-- Tabs -->
+        <div class="member-tabs">
+            <button class="member-tab active" data-tab="aktif" onclick="switchTab('aktif', this)">Event Aktif</button>
+            <button class="member-tab" data-tab="lalu" onclick="switchTab('lalu', this)">Event Lalu</button>
+        </div>
+
+        <!-- Event Aktif -->
+        <div class="member-tab-content" id="tab-aktif">
+            <div class="tiket-empty">
+                <i class="bi bi-calendar-event"></i>
+                <p>Belum ada tiket</p>
+            </div>
+        </div>
+
+        <!-- Event Lalu -->
+        <div class="member-tab-content" id="tab-lalu" style="display:none;">
+            {% if tickets %}
+                {% for ticket in tickets %}
+                <div class="tiket-card">
+                    <div class="tiket-card-header">
+                        <div>
+                            <h5 class="tiket-card-title">{{ ticket.concert_title }}</h5>
+                            <p class="tiket-card-meta">
+                                {{ ticket.concert_date }}
+                                {% if ticket.concert_time %} &bull; {{ ticket.concert_time }}{% endif %}
+                            </p>
+                            {% if ticket.concert_location %}
+                            <p class="tiket-card-location">{{ ticket.concert_location }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="tiket-card-icon">
+                            <i class="bi bi-ticket-perforated"></i>
+                        </div>
+                    </div>
+                    <div class="tiket-card-footer">
+                        <span class="tiket-qty"><i class="bi bi-ticket-perforated-fill me-1"></i>{{ ticket.qty }} Tiket</span>
+                        <a href="/ticket_success/{{ ticket.ticket_id }}" class="btn-etiket">E-Tiket</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="tiket-empty">
+                    <i class="bi bi-ticket-detailed"></i>
+                    <p>Belum ada tiket</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tab, btn) {
+    document.querySelectorAll('.member-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.member-tab-content').forEach(c => c.style.display = 'none');
+    document.getElementById('tab-' + tab).style.display = 'block';
+}
+</script>
+{% endblock %}

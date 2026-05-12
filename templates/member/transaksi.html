@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% from 'member/_sidebar.html' import sidebar %}
+{% block title %}Transaksi - TixKetz{% endblock %}
+
+{% block content %}
+<div class="member-layout">
+    {{ sidebar(current_user, active) }}
+
+    <div class="member-content">
+        <h4 class="member-page-title">Transaksi</h4>
+
+        <!-- Filter Tabs: All / Paid / Pending / Used -->
+        <div class="member-tabs" id="transaksiTabs">
+            <button class="member-tab active" onclick="filterTransaksi('all', this)">Semua</button>
+            <button class="member-tab" onclick="filterTransaksi('active', this)">Sudah Bayar</button>
+            <button class="member-tab" onclick="filterTransaksi('pending_payment', this)">Pending</button>
+            <button class="member-tab" onclick="filterTransaksi('used', this)">Selesai</button>
+        </div>
+
+        <div id="transaksiList">
+            {% if tickets %}
+                {% for ticket in tickets %}
+                {% set status = ticket.status | default('pending_payment') %}
+                <div class="transaksi-card" data-status="{{ status }}">
+                    <div class="transaksi-card-top">
+                        {% if status == 'pending_payment' %}
+                            <span class="transaksi-badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Menunggu Pembayaran</span>
+                        {% elif status == 'active' %}
+                            <span class="transaksi-badge bg-success"><i class="bi bi-check-circle me-1"></i>Pembayaran Berhasil</span>
+                        {% elif status == 'used' %}
+                            <span class="transaksi-badge bg-secondary"><i class="bi bi-slash-circle me-1"></i>Tiket Digunakan</span>
+                        {% endif %}
+                        <span class="transaksi-date text-secondary small">{{ ticket.concert_date }}</span>
+                    </div>
+                    <div class="transaksi-card-body">
+                        <div class="transaksi-info">
+                            <h5 class="transaksi-title text-white fw-bold mb-1">{{ ticket.concert_title }}</h5>
+                            <p class="transaksi-price text-accent fw-bold mb-1">Rp {{ ticket.total_price | currency }}</p>
+                            <p class="transaksi-id text-secondary small mb-0">Order ID: {{ ticket.ticket_id }}</p>
+                        </div>
+                        <div class="transaksi-actions">
+                            <a href="/ticket_success/{{ ticket.ticket_id }}" class="btn-invoice">
+                                {% if status == 'pending_payment' %}Cek Status{% else %}Invoice{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="tiket-empty mt-4">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <p>Belum ada transaksi</p>
+                    <a href="/" class="btn-jelajah">Jelajah Event</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTransaksi(status, btn) {
+    document.querySelectorAll('.member-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.transaksi-card').forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

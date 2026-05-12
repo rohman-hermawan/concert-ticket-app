@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Hubungi Kami - TixKetz{% endblock %}
+
+{% block content %}
+<div class="contact-page">
+    <div class="container py-5">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-800 text-white mb-3">Hubungi Kami</h1>
+                <div class="contact-divider mx-auto mb-4"></div>
+                <p class="lead text-secondary">
+                    Jika Anda memiliki pertanyaan seputar kerja sama atau mengalami kendala terkait tiket, silakan hubungi kami melalui kontak yang tersedia. Tim kami siap membantu Anda sebaik mungkin.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Address Card -->
+            <div class="col-lg-4">
+                <div class="contact-info-card">
+                    <div class="contact-icon-box">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <h4 class="h5 fw-700 text-white mb-3">Alamat Kantor</h4>
+                    <p class="text-secondary mb-0">
+                        Semarang, Jawa Tengah<br>
+                        Indonesia
+                    </p>
+                </div>
+            </div>
+
+            <!-- WhatsApp Card -->
+            <div class="col-lg-4">
+                <div class="contact-info-card">
+                    <div class="contact-icon-box">
+                        <i class="bi bi-whatsapp"></i>
+                    </div>
+                    <h4 class="h5 fw-700 text-white mb-3">WhatsApp</h4>
+                    <p class="text-secondary mb-3">Tersedia untuk bantuan cepat dan konsultasi tiket.</p>
+                    <a href="https://wa.me/6285136345224" target="_blank" class="contact-link">+62 851-3634-5224</a>
+                </div>
+            </div>
+
+            <!-- Email Card -->
+            <div class="col-lg-4">
+                <div class="contact-info-card">
+                    <div class="contact-icon-box">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <h4 class="h5 fw-700 text-white mb-3">Email Support</h4>
+                    <p class="text-secondary mb-3">Kirimkan pertanyaan detail atau proposal kerja sama.</p>
+                    <a href="mailto:admin@tixketz.com" class="contact-link">admin@tixketz.com</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Working Hours Section -->
+        <div class="row mt-5 pt-4 text-center">
+            <div class="col-12">
+                <div class="working-hours-panel p-4 rounded-4">
+                    <p class="mb-0 text-secondary">
+                        <i class="bi bi-clock me-2 text-accent"></i> 
+                        <strong>Jam Operasional:</strong> Senin - Jumat (09:00 - 17:00 WIB)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-page {
+    background-color: var(--bg-main);
+    min-height: calc(100vh - 85px);
+}
+
+.contact-divider {
+    width: 60px;
+    height: 4px;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+}
+
+.contact-info-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 40px 30px;
+    border-radius: 24px;
+    height: 100%;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.contact-info-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--accent);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.contact-icon-box {
+    width: 70px;
+    height: 70px;
+    background: rgba(212, 175, 55, 0.1);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--accent);
+    margin: 0 auto 25px;
+    transition: all 0.3s;
+}
+
+.contact-info-card:hover .contact-icon-box {
+    background: var(--gradient-primary);
+    color: #000;
+    transform: scale(1.1);
+}
+
+.contact-link {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: color 0.3s;
+}
+
+.contact-link:hover {
+    color: #FFFFFF;
+}
+
+.working-hours-panel {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    display: inline-block;
+    padding: 15px 40px !important;
+}
+
+.fw-800 { font-weight: 800; }
+.fw-700 { font-weight: 700; }
+</style>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Register - TixKetz{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block flash_messages %}{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-left d-none d-lg-flex">
+        <div class="auth-brand">
+            <i class="bi bi-ticket-perforated-fill"></i> TixKetz
+        </div>
+    </div>
+    <div class="auth-right">
+        <div class="auth-right-header">
+            <a href="/" class="auth-right-logo">
+                <i class="bi bi-ticket-perforated-fill"></i> TixKetz
+            </a>
+            <div class="auth-lang">
+                <img src="https://flagcdn.com/w20/id.png" alt="ID" width="16" class="me-1"> ID
+            </div>
+        </div>
+        
+        <div class="auth-form-container mx-auto" style="width: 100%;">
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} py-2 px-3 small">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <h2>Daftar Akun Baru</h2>
+            <p>Bergabung dengan TixKetz untuk pengalaman pembelian tiket terbaik.</p>
+
+            <form method="POST">
+                <div class="row g-3">
+                    <!-- Baris 1 -->
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label>Nama Lengkap</label>
+                            <input type="text" name="name" placeholder="Nama Lengkap" required autofocus>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label>Email</label>
+                            <input type="email" name="email" placeholder="Email" required>
+                        </div>
+                    </div>
+
+                    <!-- Baris 2 -->
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label>Nomor WhatsApp</label>
+                            <input type="text" name="whatsapp" placeholder="Contoh: 08123456789" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group position-relative">
+                            <label>Password</label>
+                            <input type="password" id="passwordField" name="password" placeholder="Password" required style="padding-right: 40px;">
+                            <i class="bi bi-eye-slash-fill position-absolute" id="toggleIcon" style="right: 15px; top: 40px; cursor: pointer; color: #666; font-size: 1.1rem;" onclick="togglePassword('passwordField', 'toggleIcon')"></i>
+                        </div>
+                    </div>
+
+                    <!-- Baris 3 -->
+                    <div class="col-md-6">
+                        <div class="auth-input-group position-relative">
+                            <label>Ulangi Password</label>
+                            <input type="password" id="confirmPasswordField" name="confirm_password" placeholder="Ulangi password kamu" required style="padding-right: 40px;">
+                            <i class="bi bi-eye-slash-fill position-absolute" id="toggleIconConfirm" style="right: 15px; top: 40px; cursor: pointer; color: #666; font-size: 1.1rem;" onclick="togglePassword('confirmPasswordField', 'toggleIconConfirm')"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-none d-md-block">
+                        <!-- Ruang kosong penyeimbang -->
+                    </div>
+
+                    <!-- Baris Tombol -->
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="auth-btn d-flex justify-content-center align-items-center gap-2 m-0 w-100" style="padding: 12px;">
+                            Daftar
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <p class="text-center mt-4 mb-0">Sudah punya akun? <a href="/login" class="auth-link">Masuk di sini</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId, iconId) {
+    var input = document.getElementById(inputId);
+    var icon = document.getElementById(iconId);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("bi-eye-slash-fill");
+        icon.classList.add("bi-eye-fill");
+    } else {
+        input.type = "password";
+        icon.classList.remove("bi-eye-fill");
+        icon.classList.add("bi-eye-slash-fill");
+    }
+}
+</script>
+{% endblock %}

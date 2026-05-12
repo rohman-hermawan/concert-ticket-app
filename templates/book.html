@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - {{ concert.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="fw-bold mb-4">Secure Checkout</h2>
+            
+            <div class="card bg-card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        {% if concert.photo_url %}
+                            <img src="{{ concert.photo_url }}" class="img-fluid h-100 object-fit-cover" alt="...">
+                        {% else %}
+                            <div class="h-100 bg-secondary d-flex align-items-center justify-content-center" style="min-height: 150px;">
+                                <i class="bi bi-image fs-1 text-dark"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body p-4">
+                            <h4 class="card-title fw-bold mb-2">{{ concert.title }}</h4>
+                            <p class="text-secondary mb-1"><i class="bi bi-calendar3"></i> {{ concert.date }} • {{ concert.time or 'TBA' }}</p>
+                            <p class="text-secondary mb-0"><i class="bi bi-geo-alt-fill"></i> {{ concert.location or 'TBA' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bg-card border-0 shadow-lg rounded-4 p-4 p-md-5">
+                <h4 class="fw-bold mb-4 border-bottom border-secondary pb-3">Contact Information</h4>
+                <form method="POST">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary">Full Name</label>
+                            <input type="text" class="form-control" name="name" value="{{ current_user.name if current_user else '' }}" readonly required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary">Email Address</label>
+                            <input type="email" class="form-control" name="email" value="{{ current_user.email if current_user else '' }}" readonly required>
+                        </div>
+                    </div>
+                    
+                    <h4 class="fw-bold mb-4 border-bottom border-secondary pb-3 mt-5">Ticket Selection</h4>
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary">Ticket Type</label>
+                            <select class="form-select" name="ticket_type" id="ticketType" required onchange="calculateTotal()">
+                                <option value="Regular" data-price="{{ concert.price_regular }}">Regular Pass - {{ concert.price_regular | currency }}</option>
+                                <option value="VIP" data-price="{{ concert.price_vip }}">VIP Pass - {{ concert.price_vip | currency }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary">Quantity</label>
+                            <input type="number" class="form-control" name="qty" id="ticketQty" min="1" max="10" value="1" required onchange="calculateTotal()" onkeyup="calculateTotal()">
+                        </div>
+                    </div>
+
+                    <div class="bg-main p-4 rounded-3 mb-4 border border-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary">Subtotal</span>
+                            <span id="subtotalDisplay" class="fw-semibold">{{ concert.price_regular | currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-secondary">Platform Fee</span>
+                            <span class="fw-semibold text-success">Free</span>
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0">Total Payment</h5>
+                            <h4 id="totalDisplay" class="text-accent fw-bold mb-0">{{ concert.price_regular | currency }}</h4>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom py-3 fs-5">Proceed to Payment <i class="bi bi-lock-fill ms-2"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateTotal() {
+    const select = document.getElementById('ticketType');
+    const price = parseFloat(select.options[select.selectedIndex].getAttribute('data-price')) || 0;
+    const qty = parseInt(document.getElementById('ticketQty').value) || 0;
+    const total = price * qty;
+    
+    const formatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total).replace('Rp', 'Rp ');
+    
+    document.getElementById('subtotalDisplay').innerText = formatted;
+    document.getElementById('totalDisplay').innerText = formatted;
+}
+</script>
+{% endblock %}
